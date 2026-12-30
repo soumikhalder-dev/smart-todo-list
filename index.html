@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart To-Do List</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+font-family:Arial,sans-serif;
+background:linear-gradient(135deg,#101225,#171b35);
+color:#fff;min-height:100vh;padding:35px 16px;
+}
+.container{max-width:650px;margin:auto}
+header{text-align:center;margin:25px 0 30px}
+header h1{font-size:34px;margin-bottom:10px}
+header p{color:#aeb5d2}
+.card{
+background:#202541;padding:22px;border-radius:18px;
+border:1px solid #343d65;
+}
+.input-area{display:flex;gap:10px;margin-bottom:22px}
+input{
+flex:1;min-width:0;padding:14px;border-radius:10px;
+border:1px solid #48527c;background:#151a30;
+color:white;font-size:15px;outline:none;
+}
+button{
+border:0;border-radius:10px;padding:13px 17px;
+background:#7865f5;color:white;font-weight:bold;
+cursor:pointer;
+}
+.filters{display:flex;gap:8px;margin-bottom:20px}
+.filters button{background:#303957;flex:1;padding:10px 5px}
+.filters button.active{background:#7865f5}
+#taskList{list-style:none}
+.task{
+display:flex;align-items:center;gap:12px;
+padding:14px 10px;border-bottom:1px solid #343d65;
+}
+.task input{flex:0 0 18px;width:18px;height:18px}
+.task span{flex:1;overflow-wrap:anywhere}
+.task.done span{text-decoration:line-through;color:#8992b0}
+.delete{background:#e34e70;padding:9px 12px}
+.empty{text-align:center;color:#9da7c8;padding:25px}
+.footer{text-align:center;color:#8e98b8;font-size:12px;margin-top:20px}
+@media(max-width:420px){
+header h1{font-size:28px}
+.input-area{flex-wrap:wrap}
+.input-area input{flex-basis:100%}
+.input-area button{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>✦ Smart To-Do List</h1>
+<p>Plan your day. Complete your goals.</p>
+</header>
+<div class="card">
+<div class="input-area">
+<input id="taskInput" placeholder="What do you need to do?">
+<button onclick="addTask()">+ Add Task</button>
+</div>
+<div class="filters">
+<button class="active" onclick="setFilter('all',this)">All</button>
+<button onclick="setFilter('pending',this)">Pending</button>
+<button onclick="setFilter('done',this)">Completed</button>
+</div>
+<ul id="taskList"></ul>
+</div>
+<p class="footer">Made with ❤️ by Soumik</p>
+</div>
+<script>
+let tasks=JSON.parse(localStorage.getItem('myTasks')||'[]');
+let filter='all';
+function save(){
+localStorage.setItem('myTasks',JSON.stringify(tasks));
+render();
+}
+function addTask(){
+let input=document.getElementById('taskInput');
+let text=input.value.trim();
+if(!text)return;
+tasks.push({id:Date.now(),text,done:false});
+input.value='';
+save();
+}
+function toggleTask(id){
+tasks=tasks.map(t=>t.id===id?{...t,done:!t.done}:t);
+save();
+}
+function deleteTask(id){
+tasks=tasks.filter(t=>t.id!==id);
+save();
+}
+function setFilter(value,button){
+filter=value;
+document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active'));
+button.classList.add('active');
+render();
+}
+function render(){
+let list=document.getElementById('taskList');
+let shown=tasks.filter(t=>filter==='all'||(filter==='done'?t.done:!t.done));
+list.innerHTML='';
+if(!shown.length){
+list.innerHTML='<li class="empty">No tasks here yet. Add a task!</li>';
+return;
+}
+shown.forEach(t=>{
+let li=document.createElement('li');
+li.className='task'+(t.done?' done':'');
+let check=document.createElement('input');
+check.type='checkbox';check.checked=t.done;
+check.onchange=()=>toggleTask(t.id);
+let span=document.createElement('span');
+span.textContent=t.text;
+let del=document.createElement('button');
+del.className='delete';del.textContent='Delete';
+del.onclick=()=>deleteTask(t.id);
+li.append(check,span,del);
+list.append(li);
+});
+}
+document.getElementById('taskInput').addEventListener('keydown',e=>{
+if(e.key==='Enter')addTask();
+});
+render();
+</script>
+</body>
+</html>
